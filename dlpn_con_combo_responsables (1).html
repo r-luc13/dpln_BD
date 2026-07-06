@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Control DLPN</title>
+
+<style>
+:root{
+  --azul:#263d5a;
+  --azul-claro:#35577e;
+  --fondo:#eef3f8;
+  --blanco:#ffffff;
+  --texto:#172033;
+  --gris:#64748b;
+  --borde:#d7e0ea;
+  --verde:#166534;
+  --rojo:#b42318;
+  --sombra:0 22px 60px rgba(35,58,87,.16);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  color:var(--texto);
+  background:
+    radial-gradient(circle at top left,#dbe9f7 0,transparent 30%),
+    radial-gradient(circle at bottom right,#dcebf7 0,transparent 28%),
+    var(--fondo);
+}
+.app{width:min(1220px,94%);margin:30px auto 50px}
+.hero{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:18px;
+  margin-bottom:22px;
+}
+.hero h1{
+  margin:0;
+  font-size:clamp(30px,4vw,48px);
+  letter-spacing:-.04em;
+}
+.hero p{margin:8px 0 0;color:var(--gris)}
+.badge{
+  background:var(--azul);
+  color:#fff;
+  padding:10px 15px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:800;
+}
+.layout{
+  display:grid;
+  grid-template-columns:390px 1fr;
+  gap:24px;
+  align-items:start;
+}
+.card{
+  background:rgba(255,255,255,.96);
+  border:1px solid rgba(255,255,255,.8);
+  border-radius:24px;
+  box-shadow:var(--sombra);
+  overflow:hidden;
+}
+.card-title{
+  background:linear-gradient(135deg,var(--azul),var(--azul-claro));
+  color:#fff;
+  padding:18px 22px;
+  font-size:22px;
+  font-weight:900;
+}
+.form{padding:22px}
+.field{margin-bottom:16px}
+label{
+  display:block;
+  margin-bottom:7px;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.06em;
+  color:#41516a;
+}
+input,select{
+  width:100%;
+  height:48px;
+  border:1px solid var(--borde);
+  border-radius:12px;
+  padding:0 14px;
+  background:#fff;
+  font-size:16px;
+  outline:none;
+  transition:.2s;
+}
+input:focus{
+  border-color:#2563eb;
+  box-shadow:0 0 0 4px rgba(37,99,235,.13);
+}
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:18px;
+}
+button{
+  min-height:50px;
+  border:0;
+  border-radius:13px;
+  font-size:15px;
+  font-weight:900;
+  cursor:pointer;
+  transition:.2s;
+}
+.primary{
+  background:linear-gradient(135deg,#1d4ed8,#3b82f6);
+  color:#fff;
+}
+.primary:hover{
+  transform:translateY(-1px);
+  box-shadow:0 12px 24px rgba(29,78,216,.24);
+}
+.secondary{
+  background:#e5e7eb;
+  color:#111827;
+}
+.message{
+  display:none;
+  margin-top:12px;
+  padding:11px 12px;
+  border-radius:10px;
+  background:#fee4e2;
+  color:var(--rojo);
+  font-size:13px;
+  font-weight:800;
+}
+.help{
+  margin-top:16px;
+  padding:13px 14px;
+  border-radius:12px;
+  background:#f8fafc;
+  color:#526173;
+  font-size:13px;
+  line-height:1.5;
+}
+.preview{padding:22px}
+.preview-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+  gap:12px;
+}
+.preview-head h2{margin:0;font-size:21px}
+.status{
+  padding:7px 11px;
+  border-radius:999px;
+  background:#dcfce7;
+  color:var(--verde);
+  font-size:12px;
+  font-weight:900;
+}
+.empty{
+  min-height:500px;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  color:var(--gris);
+  padding:40px;
+}
+.empty strong{
+  display:block;
+  color:#1f2937;
+  font-size:24px;
+  margin-bottom:8px;
+}
+.dlpn{
+  border:3px solid #111827;
+  background:#fff;
+  color:#000;
+  display:grid;
+  grid-template-columns:1.2fr 1.25fr .78fr;
+  user-select:none;
+  pointer-events:none;
+}
+.cell{
+  min-height:72px;
+  border-right:2px solid #111827;
+  border-bottom:2px solid #111827;
+  padding:9px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.dlpn .cell:nth-child(3n){border-right:none}
+.title{
+  grid-column:1/4;
+  min-height:40px;
+  font-size:24px;
+  font-weight:900;
+}
+.label{
+  font-size:15px;
+  font-weight:900;
+  line-height:1.2;
+}
+.value{font-size:22px}
+.side-label{
+  font-size:14px;
+  font-weight:900;
+  text-transform:uppercase;
+}
+.side-value{
+  font-size:22px;
+  line-height:1.4;
+}
+.big-code{
+  grid-column:1/3;
+  min-height:128px;
+  flex-direction:column;
+  gap:4px;
+}
+.barcode{width:94%;height:58px}
+.code-text{font-size:20px;letter-spacing:.04em}
+.packs{flex-direction:column;gap:8px}
+.counter{
+  display:inline-block;
+  margin-top:12px;
+  background:#eef2ff;
+  color:#3730a3;
+  padding:8px 12px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:900;
+}
+#printContainer{display:none}
+
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .hero{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:620px){
+  .row,.actions{grid-template-columns:1fr}
+  .preview{padding:10px}
+  .cell{padding:7px;min-height:58px}
+  .label,.side-label{font-size:11px}
+  .value,.side-value{font-size:16px}
+}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff}
+  body *{visibility:hidden}
+  #printContainer,#printContainer *{visibility:visible}
+  #printContainer{
+    display:block;
+    position:absolute;
+    inset:0;
+    width:100%;
+  }
+  .print-page{
+    page-break-after:always;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:185mm;
+  }
+  .print-page:last-child{page-break-after:auto}
+  .print-page .dlpn{width:100%;max-width:270mm}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <header class="hero">
+    <div>
+      <h1>Panel de Control DLPN</h1>
+      <p>Ingresa una transferencia y genera las etiquetas listas para imprimir.</p>
+    </div>
+    <div class="badge">Base editable dentro del archivo</div>
+  </header>
+
+  <main class="layout">
+    <section class="card">
+      <div class="card-title">PANEL DE CONTROL DLPN</div>
+
+      <div class="form">
+        <div class="field">
+          <label for="transferencia">NÚMERO DE TRANSFERENCIA</label>
+          <input id="transferencia" inputmode="numeric" autocomplete="off" placeholder="Ejemplo: 129760">
+        </div>
+
+        <div class="field">
+          <label for="responsable">RESPONSABLE DE PICKING</label>
+          <select id="responsable">
+            <option value="">Seleccione un responsable...</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="bultoInicial">CANTIDAD DE BULTO INICIAL</label>
+            <input id="bultoInicial" type="number" min="1" value="1">
+          </div>
+
+          <div class="field">
+            <label for="bultoFinal">CANTIDAD DE BULTO FINAL</label>
+            <input id="bultoFinal" type="number" min="1" value="1">
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="generar">GENERAR DLPN</button>
+          <button class="secondary" id="limpiar">LIMPIAR</button>
+        </div>
+
+        <div id="mensaje" class="message"></div>
+
+        <div class="help">
+          Para agregar transferencias busca <strong>ZONA EDITABLE DE LA BASE DE DATOS</strong>.
+          Para agregar nombres al combo busca <strong>ZONA EDITABLE DE RESPONSABLES DE PICKING</strong>.
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="preview">
+        <div class="preview-head">
+          <h2>Vista previa</h2>
+          <span class="status">Protegido contra edición</span>
+        </div>
+
+        <div id="vacio" class="empty">
+          <div>
+            <strong>Ingrese una transferencia</strong>
+            Presione “Generar DLPN” para mostrar la etiqueta.
+          </div>
+        </div>
+
+        <div id="resultado" style="display:none">
+          <div id="etiqueta"></div>
+          <span id="contador" class="counter"></span>
+
+          <div class="actions">
+            <button class="primary" id="imprimir">IMPRIMIR LPN</button>
+            <button class="secondary" id="siguiente">SIGUIENTE BULTO</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="printContainer"></div>
+
+<script>
+
+/* ============================================================
+   ZONA EDITABLE DE LA BASE DE DATOS
+   ============================================================
+
+   INSTRUCCIONES:
+   1. Para agregar una nueva transferencia, copia un bloque completo.
+   2. Pégalo debajo del último registro.
+   3. Cambia solamente los datos entre comillas.
+   4. Asegúrate de colocar una coma entre un registro y otro.
+
+   EJEMPLO DE NUEVO REGISTRO:
+
+   {
+     transferencia: "129770",
+     tiendaOrigen: "CD - LAS TORRES",
+     tiendaDestino: "MIRAFLORES",
+     idSap: "4600415330",
+     estado: "CREATED",
+     fechaCreacion: "10/06/2026",
+     fechaModificacion: "10/06/2026",
+     bultos: 0
+   }
+
+   ============================================================ */
+
+
+/* ============================================================
+   ZONA EDITABLE DE RESPONSABLES DE PICKING
+
+   Para agregar un nombre:
+   1. Copia una línea.
+   2. Pégala debajo.
+   3. Cambia el nombre.
+   4. Mantén la coma entre nombres.
+   ============================================================ */
+
+const RESPONSABLES_PICKING = [
+  "APOLINARIO, ELIZABETH",
+  "BALLADARES, BRAYAM",
+  "BLANCO, RICKY",
+  "CARCAMO, ALLYSON",
+  "CARDENAS, ANDREA",
+  "CARNICA, CARMEN",
+  "CONDOR, YASURI",
+  "CORDOVA, FELIX",
+  "DELA CRUZ, NURIA",
+  "DIAZ, NICOLE",
+  "FIGUEROA, JESUS",
+  "GASPAR, RUTH",
+  "GONZALES, JOSE",
+  "IDONE, PAOLO",
+  "JIMENEZ, PAOLO",
+  "LUCUMBER, RICHARD",
+  "MOTTA, SARITA",
+  "ORE, GROVER",
+  "PACHECO, MILAGROS",
+  "PAREDES, ALESSANDRA",
+  "POZO, VALERIE",
+  "QUIROZ, BELEN",
+  "QUISPE, GRENILDA",
+  "RIVAS, BERNARTH",
+  "RODRIGUEZ, LAIDY",
+  "SINSE, MIRIAM",
+  "SOPLOPUCO, JOHN",
+  "TARANCO, LINA",
+  "UGAS, JOHN",
+  "VELA, MIREYA",
+  "VILELA, JESUS",
+  "ZENOZAIN, RAYSSA",
+  "ZEVALLOS, LAURA"
+];
+
+/* ============================================================
+   FIN DE RESPONSABLES DE PICKING
+   ============================================================ */
+
+const BASE_DATOS = [
+
+  {
+    transferencia: "129769",
+    tiendaOrigen: "CD - LAS TORRES",
+    tiendaDestino: "BENAVIDES",
+    idSap: "4600415329",
+    estado: "CREATED",
+    fechaCreacion: "10/06/2026",
+    fechaModificacion: "10/06/2026",
+    bultos: 0
+  },
+
+  {
+    transferencia: "129768",
+    tiendaOrigen: "CD - LAS TORRES",
+    tiendaDestino: "LINCE",
+    idSap: "4600415328",
+    estado: "CREATED",
+    fechaCreacion: "10/06/2026",
+    fechaModificacion: "10/06/2026",
+    bultos: 0
+  },
+
+  {
+    transferencia: "129767",
+    tiendaOrigen: "CD - LAS TORRES",
+    tiendaDestino: "SAN LUIS",
+    idSap: "4600415327",
+    estado: "CREATED",
+    fechaCreacion: "10/06/2026",
+    fechaModificacion: "10/06/2026",
+    bultos: 0
+  },
+
+  {
+    transferencia: "129766",
+    tiendaOrigen: "CD - LAS TORRES",
+    tiendaDestino: "JUAN VALER",
+    idSap: "4600415325",
+    estado: "CREATED",
+    fechaCreacion: "10/06/2026",
+    fechaModificacion: "10/06/2026",
+    bultos: 0
+  },
+
+  {
+    transferencia: "129765",
+    tiendaOrigen: "CD - LAS TORRES",
+    tiendaDestino: "ANGAMOS",
+    idSap: "4600415326",
+    estado: "CREATED",
+    fechaCreacion: "10/06/2026",
+    fechaModificacion: "10/06/2026",
+    bultos: 0
+  },
+
+  {
+    transferencia: "129764",
+    tiendaOrigen: "CD - LAS TORRES",
+    tiendaDestino: "PETIT THOUARS",
+    idSap: "4600415322",
+    estado: "CREATED",
+    fechaCreacion: "10/06/2026",
+    fechaModificacion: "10/06/2026",
+    bultos: 0
+  },
+
+  {
+    transferencia: "129763",
+    tiendaOrigen: "CD - LAS TORRES",
+    tiendaDestino: "PRIMAVERA",
+    idSap: "4600415323",
+    estado: "CREATED",
+    fechaCreacion: "10/06/2026",
+    fechaModificacion: "10/06/2026",
+    bultos: 0
+  },
+
+  {
+    transferencia: "129762",
+    tiendaOrigen: "CD - LAS TORRES",
+    tiendaDestino: "LA PAZ",
+    idSap: "4600415324",
+    estado: "CREATED",
+    fechaCreacion: "10/06/2026",
+    fechaModificacion: "10/06/2026",
+    bultos: 0
+  },
+
+  {
+    transferencia: "129761",
+    tiendaOrigen: "CD - LAS TORRES",
+    tiendaDestino: "BENAVIDES",
+    idSap: "4600415321",
+    estado: "CREATED",
+    fechaCreacion: "10/06/2026",
+    fechaModificacion: "10/06/2026",
+    bultos: 0
+  },
+
+  {
+    transferencia: "129760",
+    tiendaOrigen: "CD - LAS TORRES",
+    tiendaDestino: "SANTA ANITA",
+    idSap: "4600415319",
+    estado: "CREATED",
+    fechaCreacion: "10/06/2026",
+    fechaModificacion: "10/06/2026",
+    bultos: 0
+  },
+
+  {
+    transferencia: "129759",
+    tiendaOrigen: "CD - LAS TORRES",
+    tiendaDestino: "LINCE",
+    idSap: "4600415320",
+    estado: "CREATED",
+    fechaCreacion: "10/06/2026",
+    fechaModificacion: "10/06/2026",
+    bultos: 0
+  }
+
+];
+
+/* ============================================================
+   FIN DE LA ZONA EDITABLE
+   NO ES NECESARIO MODIFICAR NADA DEBAJO DE ESTA LÍNEA
+   ============================================================ */
+
+const PATRONES_CODE128 = [
+"212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
+"221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
+"221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
+"212123","212321","232121","111323","131123","131321","112313","132113","132311","211313",
+"231113","231311","112133","112331","132131","113123","113321","133121","313121","211331",
+"231131","213113","213311","213131","311123","311321","331121","312113","312311","332111",
+"314111","221411","431111","111224","111422","121124","121421","141122","141221","112214",
+"112412","122114","122411","142112","142211","241211","221114","413111","241112","134111",
+"111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
+"214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
+"114131","311141","411131","211412","211214","211232","2331112"
+];
+
+const $ = id => document.getElementById(id);
+let registroActual = null;
+let bultoActual = 1;
+
+
+function cargarResponsables(){
+  const combo = $("responsable");
+
+  RESPONSABLES_PICKING.forEach(nombre => {
+    const opcion = document.createElement("option");
+    opcion.value = nombre;
+    opcion.textContent = nombre;
+    combo.appendChild(opcion);
+  });
+}
+
+cargarResponsables();
+
+function mostrarError(texto){
+  $("mensaje").textContent = texto;
+  $("mensaje").style.display = "block";
+}
+
+function limpiarError(){
+  $("mensaje").textContent = "";
+  $("mensaje").style.display = "none";
+}
+
+function buscarRegistro(){
+  const numero = $("transferencia").value.trim();
+  return BASE_DATOS.find(registro => registro.transferencia === numero) || null;
+}
+
+function obtenerFechaEnvio(){
+  const hoy = new Date();
+
+  return hoy.toLocaleDateString("es-PE", {
+    day:"2-digit",
+    month:"2-digit",
+    year:"numeric"
+  });
+}
+
+function generarCodigoBarras(texto){
+  const valores = [104];
+
+  for(const caracter of texto){
+    const valor = caracter.charCodeAt(0) - 32;
+    valores.push(valor >= 0 && valor <= 94 ? valor : 0);
+  }
+
+  let checksum = 104;
+
+  for(let i = 1; i < valores.length; i++){
+    checksum += valores[i] * i;
+  }
+
+  checksum %= 103;
+  valores.push(checksum, 106);
+
+  const modulos = [];
+
+  valores.forEach(valor => {
+    for(const numero of PATRONES_CODE128[valor]){
+      modulos.push(Number(numero));
+    }
+  });
+
+  const total = modulos.reduce((a,b) => a+b, 0);
+  const escala = 760 / total;
+
+  let posicionX = 10;
+  let colorNegro = true;
+  let barras = "";
+
+  modulos.forEach(ancho => {
+    const anchoFinal = ancho * escala;
+
+    if(colorNegro){
+      barras += `
+        <rect
+          x="${posicionX.toFixed(2)}"
+          y="2"
+          width="${anchoFinal.toFixed(2)}"
+          height="54"
+          fill="#000"
+        />
+      `;
+    }
+
+    posicionX += anchoFinal;
+    colorNegro = !colorNegro;
+  });
+
+  return `
+    <svg class="barcode" viewBox="0 0 780 58" preserveAspectRatio="none">
+      ${barras}
+    </svg>
+  `;
+}
+
+function crearEtiqueta(registro, responsable, bulto, totalBultos){
+  return `
+    <div class="dlpn">
+
+      <div class="cell title">DLPN</div>
+
+      <div class="cell label">
+        NÚMERO DE<br>TRANSFERENCIA:
+      </div>
+
+      <div class="cell value">
+        ${registro.transferencia}
+      </div>
+
+      <div class="cell side-label">
+        TIENDA ORIGEN
+      </div>
+
+      <div class="cell label">
+        NÚMERO DE ID SAP:
+      </div>
+
+      <div class="cell value">
+        ${registro.idSap}
+      </div>
+
+      <div class="cell side-value" style="grid-row:3 / 6">
+        ${registro.tiendaOrigen}
+      </div>
+
+      <div class="cell label">
+        RESPONSABLE DE<br>PICKING:
+      </div>
+
+      <div class="cell value" style="font-size:16px">
+        ${responsable}
+      </div>
+
+      <div class="cell label">
+        ESTADO DEL PEDIDO:
+      </div>
+
+      <div class="cell value" style="font-size:17px">
+        ${registro.estado}
+      </div>
+
+      <div class="cell label">
+        FECHA DE CREACIÓN<br>TR:
+      </div>
+
+      <div class="cell value">
+        ${registro.fechaCreacion}
+      </div>
+
+      <div class="cell side-label">
+        TIENDA DESTINO
+      </div>
+
+      <div class="cell label">
+        FECHA DE ENVÍO:
+      </div>
+
+      <div class="cell value">
+        ${obtenerFechaEnvio()}
+      </div>
+
+      <div class="cell side-value" style="grid-row:7 / 9">
+        ${registro.tiendaDestino}
+      </div>
+
+      <div class="cell big-code">
+        ${generarCodigoBarras(registro.idSap)}
+        <div class="code-text">${registro.idSap}</div>
+      </div>
+
+      <div class="cell packs">
+        <div class="side-label">BULTOS</div>
+        <div class="value">${bulto} / ${totalBultos}</div>
+      </div>
+
+    </div>
+  `;
+}
+
+function validarFormulario(){
+  limpiarError();
+
+  registroActual = buscarRegistro();
+
+  if(!registroActual){
+    mostrarError("La transferencia no existe en la base de datos.");
+    return false;
+  }
+
+  const responsable = $("responsable").value.trim();
+
+  if(!responsable){
+    mostrarError("Ingrese el responsable de picking.");
+    return false;
+  }
+
+  const inicial = Number($("bultoInicial").value);
+  const final = Number($("bultoFinal").value);
+
+  if(
+    !Number.isInteger(inicial) ||
+    !Number.isInteger(final) ||
+    inicial < 1 ||
+    final < inicial
+  ){
+    mostrarError("El bulto final debe ser igual o mayor que el bulto inicial.");
+    return false;
+  }
+
+  if(final - inicial + 1 > 300){
+    mostrarError("El rango máximo permitido es de 300 etiquetas.");
+    return false;
+  }
+
+  return true;
+}
+
+function generarVistaPrevia(){
+  if(!validarFormulario()) return;
+
+  const inicial = Number($("bultoInicial").value);
+  const final = Number($("bultoFinal").value);
+
+  bultoActual = inicial;
+
+  $("etiqueta").innerHTML = crearEtiqueta(
+    registroActual,
+    $("responsable").value.trim(),
+    bultoActual,
+    final
+  );
+
+  $("contador").textContent =
+    `${final - inicial + 1} etiqueta(s) listas para imprimir`;
+
+  $("vacio").style.display = "none";
+  $("resultado").style.display = "block";
+}
+
+function prepararImpresion(){
+  if(!validarFormulario()) return false;
+
+  const inicial = Number($("bultoInicial").value);
+  const final = Number($("bultoFinal").value);
+  const responsable = $("responsable").value.trim();
+
+  let contenido = "";
+
+  for(let numero = inicial; numero <= final; numero++){
+    contenido += `
+      <section class="print-page">
+        ${crearEtiqueta(registroActual, responsable, numero, final)}
+      </section>
+    `;
+  }
+
+  $("printContainer").innerHTML = contenido;
+
+  return true;
+}
+
+$("generar").addEventListener("click", generarVistaPrevia);
+
+$("imprimir").addEventListener("click", () => {
+  if(!prepararImpresion()) return;
+
+  setTimeout(() => {
+    window.print();
+  }, 80);
+});
+
+$("siguiente").addEventListener("click", () => {
+  if(!registroActual) return;
+
+  const inicial = Number($("bultoInicial").value);
+  const final = Number($("bultoFinal").value);
+
+  bultoActual =
+    bultoActual >= final
+      ? inicial
+      : bultoActual + 1;
+
+  $("etiqueta").innerHTML = crearEtiqueta(
+    registroActual,
+    $("responsable").value.trim(),
+    bultoActual,
+    final
+  );
+});
+
+$("limpiar").addEventListener("click", () => {
+  $("transferencia").value = "";
+  $("responsable").value = "";
+  $("bultoInicial").value = 1;
+  $("bultoFinal").value = 1;
+  $("resultado").style.display = "none";
+  $("vacio").style.display = "grid";
+  $("printContainer").innerHTML = "";
+  limpiarError();
+  $("transferencia").focus();
+});
+
+$("transferencia").addEventListener("input", () => {
+  $("transferencia").value =
+    $("transferencia").value.replace(/\D/g,"");
+
+  limpiarError();
+});
+
+$("transferencia").addEventListener("keydown", evento => {
+  if(evento.key === "Enter"){
+    generarVistaPrevia();
+  }
+});
+
+</script>
+</body>
+</html>
